@@ -30,9 +30,33 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:10px;text
 .hero{background:#0F2040;color:#fff;border-radius:18px;padding:24px}.hero h1{margin:0 0 8px;font-size:32px}.hero h1 span{color:#C9A227}.hero p{opacity:.85;line-height:1.5}
 .login{max-width:480px;margin:30px auto}.login input{font-size:16px}
 .kpi{font-size:13px;color:#666}
-</style></head>
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+// ===== CONFIG FIREBASE - A REMPLACER PAR LA TIENNE =====
+// Va sur console.firebase.google.com > Ton projet > Paramètres > Tes applis > Web
+// Copie-colle ici ton firebaseConfig. Tant que apiKey = "COLLE_TA_CLE_ICI", l'app marche en mode local.
+const firebaseConfig = {
+  apiKey: "COLLE_TA_CLE_ICI",
+  authDomain: "COLLE_TON_DOMAINE.firebaseapp.com",
+  projectId: "COLLE_TON_PROJECT_ID",
+  storageBucket: "COLLE_TON_PROJECT_ID.appspot.com",
+  messagingSenderId: "COLLE_TON_SENDER_ID",
+  appId: "COLLE_TON_APP_ID"
+};
+let db=null, firebaseActif=false; window.db=db; window.firebaseActif=firebaseActif;
+try{
+  if(firebaseConfig.apiKey!=="COLLE_TA_CLE_ICI"){
+    firebase.initializeApp(firebaseConfig);
+    db=firebase.firestore();
+    firebaseActif=true; window.firebaseActif=true; window.db=db;
+  }
+}catch(e){ console.log("Firebase non configuré, mode local", e); }
+</script>
+</head>
 <body>
-<div class="top"><div><div class="logo">HÉRITAGE <span>• 4 COMPLEXES</span></div><div class="sub">Maternelle • Primaire • Secondaire — Année 2026-2027</div></div><div id="userBar" class="hidden"><span id="userName"></span> &nbsp; <button class="btn2" onclick="logout()">Déconnexion</button></div></div>
+<div class="top"><div><div class="logo">HÉRITAGE <span>• 4 COMPLEXES</span></div><div class="sub">Maternelle • Primaire • Secondaire — Année 2026-2027</div></div><div id="syncBar" style="font-size:12px;padding:6px 18px;background:#FFF3CD;text-align:center">Mode local — données sur cet appareil seulement. Pour partager entre les 4 complexes, configure Firebase (voir guide).</div><div id="userBar" class="hidden"><span id="userName"></span> &nbsp; <button class="btn2" onclick="logout()">Déconnexion</button></div></div>
 
 <div class="wrap" id="loginView">
 <div class="login card">
@@ -104,7 +128,40 @@ if(eleves.length==0){eleves=[
 {n:"Kabasele",p:"Ruth",c:"Héritage 4",s:"Secondaire",cl:"2e Coupe et Couture",par:"M. Kabasele",t:"0970000007"},
 {n:"Ngoy",p:"David",c:"Héritage 4",s:"Primaire",cl:"6e Primaire",par:"Mme Ngoy",t:"0970000008"},
 ]; save();}
-function save(){localStorage.setItem("h_eleves",JSON.stringify(eleves));localStorage.setItem("h_paiements",JSON.stringify(paiements));localStorage.setItem("h_bulletins",JSON.stringify(bulletins));localStorage.setItem("h_ins",JSON.stringify(inscriptions));localStorage.setItem("h_users",JSON.stringify(customUsers));}
+
+function save(){
+  localStorage.setItem("h_eleves",JSON.stringify(eleves));
+  localStorage.setItem("h_paiements",JSON.stringify(paiements));
+  localStorage.setItem("h_bulletins",JSON.stringify(bulletins));
+  localStorage.setItem("h_ins",JSON.stringify(inscriptions));
+  localStorage.setItem("h_users",JSON.stringify(customUsers));
+  if(window.firebaseActif && window.db){
+    window.db.collection("heritage").doc("data2026-2027").set({eleves:eleves,paiements:paiements,bulletins:bulletins,inscriptions:inscriptions,customUsers:customUsers,updatedAt: new Date().toISOString()}).catch(e=>console.log("Erreur Firebase",e));
+  }
+}
+function ecouterFirebase(){
+  if(!window.firebaseActif || !window.db) return;
+  document.getElementById("syncBar").textContent="Mode partagé activé — Données partagées entre Héritage 1, 2, 3, 4 en temps réel.";
+  document.getElementById("syncBar").style.background="#D9F5E3";
+  window.db.collection("heritage").doc("data2026-2027").onSnapshot(doc=>{
+    if(!doc.exists) { save(); return; }
+    let d=doc.data();
+    if(d.eleves) eleves=d.eleves;
+    if(d.paiements) paiements=d.paiements;
+    if(d.bulletins) bulletins=d.bulletins;
+    if(d.inscriptions) inscriptions=d.inscriptions;
+    if(d.customUsers) customUsers=d.customUsers;
+    // sauvegarde locale de secours
+    localStorage.setItem("h_eleves",JSON.stringify(eleves));
+    localStorage.setItem("h_paiements",JSON.stringify(paiements));
+    localStorage.setItem("h_bulletins",JSON.stringify(bulletins));
+    localStorage.setItem("h_ins",JSON.stringify(inscriptions));
+    localStorage.setItem("h_users",JSON.stringify(customUsers));
+    if(window.current) render();
+  });
+}
+document.addEventListener("DOMContentLoaded", ecouterFirebase);
+
 function majClasses(secId,clId){let s=document.getElementById(secId).value;let el=document.getElementById(clId);el.innerHTML=CLASSES[s].map(x=>"<option>"+x+"</option>").join("");}
 function login(){let u=document.getElementById("u").value.trim();let p=document.getElementById("p").value.trim();let all={...USERS,...customUsers};if(all[u]&&all[u].pass===p){current={login:u,...all[u]};document.getElementById("loginView").classList.add("hidden");document.getElementById("appView").classList.remove("hidden");document.getElementById("userBar").classList.remove("hidden");document.getElementById("userName").textContent=current.nom+" • "+current.role;document.getElementById("hello").textContent=current.nom;document.getElementById("roleLine").textContent=current.role+" — "+current.complexe+" — "+current.section+" — Année 2026-2027";buildNav();majClasses('eSection','eClasse');majClasses('iSection','iClasse');majClasses('fSection','fClasse');render();}else{document.getElementById("err").textContent="Identifiants incorrects. Vérifie le nom d'utilisateur et le mot de passe.";}}
 function logout(){current=null;location.reload();}
