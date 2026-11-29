@@ -112,13 +112,16 @@ try{
 
 <script>
 const CLASSES={Maternelle:["Petite Section","Moyenne Section","Grande Section"],Primaire:["1ère Primaire","2e Primaire","3e Primaire","4e Primaire","5e Primaire","6e Primaire"],Secondaire:["7e EB","8e EB","1ère Pédagogie Générale","2e Pédagogie Générale","3e Pédagogie Générale","4e Pédagogie Générale","1ère Humanité Scientifique","2e Humanité Scientifique","3e Humanité Scientifique","4e Humanité Scientifique","1ère Mécanique Générale","2e Mécanique Générale","3e Mécanique Générale","4e Mécanique Générale","1ère Électricité Générale","2e Électricité Générale","3e Électricité Générale","4e Électricité Générale","1ère Commerciale et Gestion","2e Commerciale et Gestion","3e Commerciale et Gestion","4e Commerciale et Gestion","1ère Coupe et Couture","2e Coupe et Couture","3e Coupe et Couture","4e Coupe et Couture"]};
-const USERS={coordonnateur:{pass:"heritage2026",role:"Coordonnateur",complexe:"Tous",section:"Toutes",nom:"Coordonnateur Général"},prefet1:{pass:"prefet2026",role:"Préfet du Secondaire",complexe:"Héritage 1",section:"Secondaire",nom:"Préfet Héritage 1"},directeur1:{pass:"primaire2026",role:"Directeur du Primaire",complexe:"Héritage 1",section:"Primaire",nom:"Directeur Primaire H1"},directrice1:{pass:"maternelle2026",role:"Directrice de la Maternelle",complexe:"Héritage 1",section:"Maternelle",nom:"Directrice Maternelle H1"},comptable1:{pass:"compta2026",role:"Comptable",complexe:"Héritage 1",section:"Toutes",nom:"Comptable Héritage 1"},enseignant:{pass:"prof2026",role:"Enseignant",complexe:"Héritage 1",section:"Secondaire",nom:"Enseignant"},parent:{pass:"parent2026",role:"Parent",complexe:"Héritage 1",section:"Toutes",nom:"Parent"}};
+const USERS={coordonnateur:{pass:"heritage2026",role:"Coordonnateur",complexe:"Tous",section:"Toutes",nom:"Coordonnateur Général"},prefet1:{pass:"prefet2026",role:"Préfet du Secondaire",complexe:"Héritage 1",section:"Secondaire",nom:"Préfet Héritage 1"},directeur1:{pass:"primaire2026",role:"Directeur du Primaire",complexe:"Héritage 1",section:"Primaire",nom:"Directeur Primaire H1"},directrice1:{pass:"maternelle2026",role:"Directrice de la Maternelle",complexe:"Héritage 1",section:"Maternelle",nom:"Directrice Maternelle H1"},comptable1:{pass:"compta2026",role:"Comptable",complexe:"Héritage 1",section:"Toutes",nom:"Comptable Héritage 1"},
+prefet2:{pass:"prefet2026",role:"Préfet du Secondaire",complexe:"Héritage 2",section:"Secondaire",nom:"Préfet Héritage 2"},directeur2:{pass:"primaire2026",role:"Directeur du Primaire",complexe:"Héritage 2",section:"Primaire",nom:"Directeur Primaire H2"},directrice2:{pass:"maternelle2026",role:"Directrice de la Maternelle",complexe:"Héritage 2",section:"Maternelle",nom:"Directrice Maternelle H2"},comptable2:{pass:"compta2026",role:"Comptable",complexe:"Héritage 2",section:"Toutes",nom:"Comptable Héritage 2"},
+prefet3:{pass:"prefet2026",role:"Préfet du Secondaire",complexe:"Héritage 3",section:"Secondaire",nom:"Préfet Héritage 3"},directeur3:{pass:"primaire2026",role:"Directeur du Primaire",complexe:"Héritage 3",section:"Primaire",nom:"Directeur Primaire H3"},directrice3:{pass:"maternelle2026",role:"Directrice de la Maternelle",complexe:"Héritage 3",section:"Maternelle",nom:"Directrice Maternelle H3"},comptable3:{pass:"compta2026",role:"Comptable",complexe:"Héritage 3",section:"Toutes",nom:"Comptable Héritage 3"},
+prefet4:{pass:"prefet2026",role:"Préfet du Secondaire",complexe:"Héritage 4",section:"Secondaire",nom:"Préfet Héritage 4"},directeur4:{pass:"primaire2026",role:"Directeur du Primaire",complexe:"Héritage 4",section:"Primaire",nom:"Directeur Primaire H4"},directrice4:{pass:"maternelle2026",role:"Directrice de la Maternelle",complexe:"Héritage 4",section:"Maternelle",nom:"Directrice Maternelle H4"},comptable4:{pass:"compta2026",role:"Comptable",complexe:"Héritage 4",section:"Toutes",nom:"Comptable Héritage 4"},enseignant:{pass:"prof2026",role:"Enseignant",complexe:"Héritage 1",section:"Secondaire",nom:"Enseignant"},parent:{pass:"parent2026",role:"Parent",complexe:"Héritage 1",section:"Toutes",nom:"Parent"}};
 let eleves=JSON.parse(localStorage.getItem("h_eleves")||"[]");
 let paiements=JSON.parse(localStorage.getItem("h_paiements")||"[]");
 let bulletins=JSON.parse(localStorage.getItem("h_bulletins")||"[]");
 let inscriptions=JSON.parse(localStorage.getItem("h_ins")||"[]");
 let customUsers=JSON.parse(localStorage.getItem("h_users")||"{}");
-let current=null;
+let current=null; window.current=null; let enSync=false;
 if(eleves.length==0){eleves=[
 {n:"Mbuyi",p:"Grace",c:"Héritage 1",s:"Maternelle",cl:"Grande Section",par:"M. Mbuyi",t:"0970000001"},
 {n:"Kabongo",p:"Daniel",c:"Héritage 1",s:"Primaire",cl:"4e Primaire",par:"Mme Kabongo",t:"0970000002"},
@@ -137,7 +140,7 @@ function save(){
   localStorage.setItem("h_ins",JSON.stringify(inscriptions));
   localStorage.setItem("h_users",JSON.stringify(customUsers));
   if(window.firebaseActif && window.db){
-    window.db.collection("heritage").doc("data2026-2027").set({eleves:eleves,paiements:paiements,bulletins:bulletins,inscriptions:inscriptions,customUsers:customUsers,updatedAt: new Date().toISOString()}).catch(e=>console.log("Erreur Firebase",e));
+    enSync=true; window.db.collection("heritage").doc("data2026-2027").set({eleves:eleves,paiements:paiements,bulletins:bulletins,inscriptions:inscriptions,customUsers:customUsers,updatedAt: new Date().toISOString()}) .catch(e=>console.log("Erreur Firebase",e)).finally(()=>{setTimeout(()=>enSync=false,800);});
   }
 }
 function ecouterFirebase(){
@@ -145,6 +148,7 @@ function ecouterFirebase(){
   document.getElementById("syncBar").textContent="Mode partagé activé — Données partagées entre Héritage 1, 2, 3, 4 en temps réel.";
   document.getElementById("syncBar").style.background="#D9F5E3";
   window.db.collection("heritage").doc("data2026-2027").onSnapshot(doc=>{
+    if(enSync) return;
     if(!doc.exists) { save(); return; }
     let d=doc.data();
     if(d.eleves) eleves=d.eleves;
@@ -158,13 +162,13 @@ function ecouterFirebase(){
     localStorage.setItem("h_bulletins",JSON.stringify(bulletins));
     localStorage.setItem("h_ins",JSON.stringify(inscriptions));
     localStorage.setItem("h_users",JSON.stringify(customUsers));
-    if(window.current) render();
+    if(current) render();
   });
 }
 document.addEventListener("DOMContentLoaded", ecouterFirebase);
 
 function majClasses(secId,clId){let s=document.getElementById(secId).value;let el=document.getElementById(clId);el.innerHTML=CLASSES[s].map(x=>"<option>"+x+"</option>").join("");}
-function login(){let u=document.getElementById("u").value.trim();let p=document.getElementById("p").value.trim();let all={...USERS,...customUsers};if(all[u]&&all[u].pass===p){current={login:u,...all[u]};document.getElementById("loginView").classList.add("hidden");document.getElementById("appView").classList.remove("hidden");document.getElementById("userBar").classList.remove("hidden");document.getElementById("userName").textContent=current.nom+" • "+current.role;document.getElementById("hello").textContent=current.nom;document.getElementById("roleLine").textContent=current.role+" — "+current.complexe+" — "+current.section+" — Année 2026-2027";buildNav();majClasses('eSection','eClasse');majClasses('iSection','iClasse');majClasses('fSection','fClasse');render();}else{document.getElementById("err").textContent="Identifiants incorrects. Vérifie le nom d'utilisateur et le mot de passe.";}}
+function login(){let u=document.getElementById("u").value.trim();let p=document.getElementById("p").value.trim();let all={...USERS,...customUsers};if(all[u]&&all[u].pass===p){current={login:u,...all[u]}; window.current=current;document.getElementById("loginView").classList.add("hidden");document.getElementById("appView").classList.remove("hidden");document.getElementById("userBar").classList.remove("hidden");document.getElementById("userName").textContent=current.nom+" • "+current.role;document.getElementById("hello").textContent=current.nom;document.getElementById("roleLine").textContent=current.role+" — "+current.complexe+" — "+current.section+" — Année 2026-2027";buildNav();majClasses('eSection','eClasse');majClasses('iSection','iClasse');majClasses('fSection','fClasse');render();}else{document.getElementById("err").textContent="Identifiants incorrects. Vérifie le nom d'utilisateur et le mot de passe.";}}
 function logout(){current=null;location.reload();}
 function buildNav(){let pages=[["Dashboard","pageDashboard"],["Élèves","pageEleves"],["Frais / Comptable","pageFrais"],["Présences","pagePresences"],["Bulletins","pageBulletins"],["Inscriptions","pageInscriptions"]];if(current.role==="Coordonnateur")pages.push(["Utilisateurs","pageUtilisateurs"]);document.getElementById("nav").innerHTML=pages.map((x,i)=>"<button class='"+(i==0?"active":"")+"' onclick=\"showPage('"+x[1]+"',this)\">"+x[0]+"</button>").join("");}
 function showPage(id,btn){document.querySelectorAll("#appView > div[id^='page']").forEach(d=>d.classList.add("hidden"));document.getElementById(id).classList.remove("hidden");document.querySelectorAll("#nav button").forEach(b=>b.classList.remove("active"));if(btn)btn.classList.add("active");}
