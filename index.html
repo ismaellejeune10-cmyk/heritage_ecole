@@ -38,7 +38,28 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:10px;text
 // Va sur console.firebase.google.com > Ton projet > Paramètres > Tes applis > Web
 // Copie-colle ici ton firebaseConfig. Tant que apiKey = "COLLE_TA_CLE_ICI", l'app marche en mode local.
 const firebaseConfig = {
-  
+  // Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+import { getAnalytics } from "firebase/analytics";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyDiUfAbl55XrNKXrs0ijZHjCfZN_ahKzJU",
+  authDomain: "heritage-ecole.firebaseapp.com",
+  projectId: "heritage-ecole",
+  storageBucket: "heritage-ecole.firebasestorage.app",
+  messagingSenderId: "91741413716",
+  appId: "1:91741413716:web:e1704095404ffdde9ae8c1",
+  measurementId: "G-V736CT042J"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);
+  appId: "COLLE_TON_APP_ID"
 };
 let db=null, firebaseActif=false; window.db=db; window.firebaseActif=firebaseActif;
 try{
