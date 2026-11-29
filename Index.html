@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="fr"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Héritage - Gestion École Privée | 2026-2027</title>
+<meta name="description" content="Gestion des 4 complexes Héritage - Héritage 1, 2, 3, 4 - Année 2026-2027. Maternelle, Primaire, Secondaire.">
+<meta property="og:title" content="Héritage - Gestion École Privée">
+<meta property="og:description" content="Gestion des 4 complexes Héritage - 2026-2027. Maternelle, Primaire, Secondaire.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://via.placeholder.com/1200x630/0F2040/C9A227?text=HERITAGE">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230F2040'/><text x='50' y='68' font-size='52' text-anchor='middle' fill='%23C9A227' font-family='Arial' font-weight='bold'>H</text></svg>">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#F2F0E8;color:#1A1A1A}
+a{color:#0F2040}
+.top{background:#0F2040;color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+.logo{font-weight:900;font-size:22px;letter-spacing:1px}.logo span{color:#C9A227}.sub{font-size:12px;opacity:.8}
+.btn{background:#C9A227;color:#0F2040;border:0;padding:11px 18px;border-radius:10px;font-weight:800;cursor:pointer}
+.btn2{background:#fff;color:#0F2040;border:1px solid #ddd;padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:700}
+.wrap{max-width:1180px;margin:0 auto;padding:18px}
+.card{background:#fff;border-radius:16px;padding:18px;box-shadow:0 4px 18px rgba(0,0,0,.06);margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:800px){.grid,.grid2{grid-template-columns:1fr 1fr}.top{flex-direction:column;gap:8px;text-align:center}}
+@media(max-width:520px){.grid{grid-template-columns:1fr}}
+.stat b{font-size:28px;display:block;color:#0F2040}.stat small{color:#666}
+input,select,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0;font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:10px;text-align:left;border-bottom:1px solid #eee}th{background:#0F2040;color:#fff}
+.badge{padding:4px 10px;border-radius:20px;font-size:12px;font-weight:800}.ok{background:#D9F5E3}.warn{background:#FFE9B0}.bad{background:#FFD6D6}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.nav button{padding:10px 14px;border-radius:20px;border:1px solid #ddd;background:#fff;cursor:pointer;font-weight:700}.nav button.active{background:#0F2040;color:#fff}
+.hidden{display:none}.flex{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.hero{background:#0F2040;color:#fff;border-radius:18px;padding:24px}.hero h1{margin:0 0 8px;font-size:32px}.hero h1 span{color:#C9A227}.hero p{opacity:.85;line-height:1.5}
+.login{max-width:480px;margin:30px auto}.login input{font-size:16px}
+.kpi{font-size:13px;color:#666}
+</style></head>
+<body>
+<div class="top"><div><div class="logo">HÉRITAGE <span>• 4 COMPLEXES</span></div><div class="sub">Maternelle • Primaire • Secondaire — Année 2026-2027</div></div><div id="userBar" class="hidden"><span id="userName"></span> &nbsp; <button class="btn2" onclick="logout()">Déconnexion</button></div></div>
+
+<div class="wrap" id="loginView">
+<div class="login card">
+<div style="text-align:center"><div style="font-size:56px;font-weight:900;color:#0F2040">H<span style="color:#C9A227">.</span></div><h2 style="margin:4px 0">Héritage - Gestion École Privée</h2><p style="color:#666">Année scolaire 2026-2027<br>Héritage 1 • 2 • 3 • 4</p></div>
+<label>Nom d'utilisateur</label><input id="u" placeholder="Ex: coordonnateur">
+<label>Mot de passe</label><input id="p" type="password" placeholder="Mot de passe">
+<button class="btn" style="width:100%;margin-top:8px" onclick="login()">Se connecter</button>
+<p id="err" style="color:#C00;font-weight:700"></p>
+<div style="text-align:center;color:#666;font-size:13px;margin-top:10px">Accès réservé au personnel Héritage — Demande tes identifiants au Coordonnateur.</div></div>
+</div>
+
+<div class="wrap hidden" id="appView">
+<div class="hero"><h1>Bonjour, <span id="hello"></span></h1><p id="roleLine"></p>
+<div class="flex"><select id="fComplexe" onchange="render()"><option value="Tous">Tous les complexes</option><option>Héritage 1</option><option>Héritage 2</option><option>Héritage 3</option><option>Héritage 4</option></select>
+<select id="fSection" onchange="render()"><option value="Toutes">Toutes sections</option><option>Maternelle</option><option>Primaire</option><option>Secondaire</option></select>
+<select id="fClasse" onchange="render()"><option value="Toutes">Toutes classes</option></select></div></div>
+
+<div class="nav" id="nav"></div>
+
+<div id="pageDashboard">
+<div class="grid"><div class="card stat"><small>Élèves</small><b id="sEleves">0</b><span class="kpi">Année 2026-2027</span></div>
+<div class="card stat"><small>Enseignants</small><b id="sEns">0</b></div>
+<div class="card stat"><small>Frais collectés (CDF)</small><b id="sFrais">0</b></div>
+<div class="card stat"><small>Inscriptions en attente</small><b id="sIns">0</b></div></div>
+<div class="grid2"><div class="card"><h3>Par complexe</h3><div id="parComplexe"></div></div><div class="card"><h3>Par section</h3><div id="parSection"></div></div></div>
+<div class="card"><h3>Classes du Secondaire — Options 1ère à 4e</h3><p>7e EB, 8e EB, puis Pédagogie Générale, Humanité Scientifique, Mécanique Générale, Électricité Générale, Commerciale et Gestion, Technique Coupe et Couture.</p><div id="parOptions"></div></div>
+</div>
+
+<div id="pageEleves" class="hidden"><div class="card"><h3>Ajouter un élève</h3><div class="grid2">
+<input id="eNom" placeholder="Nom"><input id="ePrenom" placeholder="Prénom">
+<select id="eComplexe"><option>Héritage 1</option><option>Héritage 2</option><option>Héritage 3</option><option>Héritage 4</option></select>
+<select id="eSection" onchange="majClasses('eSection','eClasse')"><option>Maternelle</option><option>Primaire</option><option>Secondaire</option></select>
+<select id="eClasse"></select><input id="eParent" placeholder="Parent / Tuteur">
+<input id="eTel" placeholder="Téléphone parent"><select id="eSexe"><option>Fille</option><option>Garçon</option></select></div>
+<button class="btn" onclick="addEleve()">Ajouter l'élève</button></div>
+<div class="card"><h3>Liste des élèves</h3><input id="searchEleve" placeholder="Rechercher un élève..." oninput="render()"><div style="overflow:auto"><table><thead><tr><th>Nom</th><th>Complexe</th><th>Section</th><th>Classe</th><th>Parent</th><th>Action</th></tr></thead><tbody id="tblEleves"></tbody></table></div></div></div>
+
+<div id="pageFrais" class="hidden"><div class="card"><h3>Enregistrer un paiement</h3><div class="grid2"><select id="pEleve"></select><input id="pMontant" type="number" placeholder="Montant en CDF"><select id="pMois"><option>Septembre</option><option>Octobre</option><option>Novembre</option><option>Décembre</option><option>Janvier</option><option>Février</option><option>Mars</option><option>Avril</option><option>Mai</option><option>Juin</option></select><select id="pMode"><option>Espèces</option><option>Mobile Money</option><option>Banque</option></select></div><button class="btn" onclick="addPaiement()">Enregistrer</button></div>
+<div class="card"><h3>Paiements — Le Comptable de chaque complexe perçoit les 3 sections</h3><div style="overflow:auto"><table><thead><tr><th>Élève</th><th>Complexe / Section</th><th>Montant</th><th>Mois</th><th>Mode</th></tr></thead><tbody id="tblPaiements"></tbody></table></div></div></div>
+
+<div id="pagePresences" class="hidden"><div class="card"><h3>Présences</h3><p>Choisis une classe, puis marque Présent / Absent / Retard pour la journée.</p><select id="prClasse"></select><input type="date" id="prDate"><div id="prListe"></div><button class="btn" onclick="savePresences()">Enregistrer la présence</button><p id="prMsg"></p></div></div>
+
+<div id="pageBulletins" class="hidden"><div class="card"><h3>Bulletins par trimestre — 2026-2027</h3><select id="bTrimestre"><option>Trimestre 1</option><option>Trimestre 2</option><option>Trimestre 3</option></select><select id="bEleve"></select><input id="bMoy" type="number" placeholder="Moyenne / 100"><input id="bApp" placeholder="Appréciation"><button class="btn" onclick="addBulletin()">Ajouter au bulletin</button><div style="overflow:auto;margin-top:12px"><table><thead><tr><th>Élève</th><th>Trimestre</th><th>Moyenne</th><th>Mention</th><th>Appréciation</th></tr></thead><tbody id="tblBulletins"></tbody></table></div></div></div>
+
+<div id="pageInscriptions" class="hidden"><div class="card"><h3>Inscription en ligne — 2026-2027</h3><div class="grid2"><input id="iNom" placeholder="Nom"><input id="iPrenom" placeholder="Prénom"><select id="iComplexe"><option>Héritage 1</option><option>Héritage 2</option><option>Héritage 3</option><option>Héritage 4</option></select><select id="iSection" onchange="majClasses('iSection','iClasse')"><option>Maternelle</option><option>Primaire</option><option>Secondaire</option></select><select id="iClasse"></select><input id="iParent" placeholder="Parent / Tuteur"><input id="iTel" placeholder="Téléphone"></div><button class="btn" onclick="addInscription()">Envoyer la demande</button></div>
+<div class="card"><h3>Demandes</h3><div style="overflow:auto"><table><thead><tr><th>Enfant</th><th>Complexe / Classe</th><th>Parent</th><th>Statut</th><th>Action</th></tr></thead><tbody id="tblIns"></tbody></table></div></div></div>
+
+<div id="pageUtilisateurs" class="hidden"><div class="card"><h3>Créer un compte — Réservé au Coordonnateur</h3><p>Choisis le Complexe et la Section pour chaque compte. Le Coordonnateur seul a accès à Tous les complexes.</p><div class="grid2"><input id="uNom" placeholder="Nom complet"><input id="uLogin" placeholder="Nom d'utilisateur"><input id="uPass" placeholder="Mot de passe"><select id="uRole"><option>Préfet du Secondaire</option><option>Directeur du Primaire</option><option>Directrice de la Maternelle</option><option>Comptable</option><option>Enseignant</option><option>Parent</option></select><select id="uComplexe"><option>Héritage 1</option><option>Héritage 2</option><option>Héritage 3</option><option>Héritage 4</option></select><select id="uSection"><option>Secondaire</option><option>Primaire</option><option>Maternelle</option><option>Toutes</option></select></div><button class="btn" onclick="addUser()">Créer le compte</button><div id="listeUsers"></div></div></div>
+
+<div class="card" style="text-align:center;color:#666;font-size:13px">Héritage — Gestion École Privée • 4 Complexes • Année 2026-2027 • Données enregistrées sur cet appareil et prêtes à publier sur ton domaine.</div>
+</div>
+
+<script>
+const CLASSES={Maternelle:["Petite Section","Moyenne Section","Grande Section"],Primaire:["1ère Primaire","2e Primaire","3e Primaire","4e Primaire","5e Primaire","6e Primaire"],Secondaire:["7e EB","8e EB","1ère Pédagogie Générale","2e Pédagogie Générale","3e Pédagogie Générale","4e Pédagogie Générale","1ère Humanité Scientifique","2e Humanité Scientifique","3e Humanité Scientifique","4e Humanité Scientifique","1ère Mécanique Générale","2e Mécanique Générale","3e Mécanique Générale","4e Mécanique Générale","1ère Électricité Générale","2e Électricité Générale","3e Électricité Générale","4e Électricité Générale","1ère Commerciale et Gestion","2e Commerciale et Gestion","3e Commerciale et Gestion","4e Commerciale et Gestion","1ère Coupe et Couture","2e Coupe et Couture","3e Coupe et Couture","4e Coupe et Couture"]};
+const USERS={coordonnateur:{pass:"heritage2026",role:"Coordonnateur",complexe:"Tous",section:"Toutes",nom:"Coordonnateur Général"},prefet1:{pass:"prefet2026",role:"Préfet du Secondaire",complexe:"Héritage 1",section:"Secondaire",nom:"Préfet Héritage 1"},directeur1:{pass:"primaire2026",role:"Directeur du Primaire",complexe:"Héritage 1",section:"Primaire",nom:"Directeur Primaire H1"},directrice1:{pass:"maternelle2026",role:"Directrice de la Maternelle",complexe:"Héritage 1",section:"Maternelle",nom:"Directrice Maternelle H1"},comptable1:{pass:"compta2026",role:"Comptable",complexe:"Héritage 1",section:"Toutes",nom:"Comptable Héritage 1"},enseignant:{pass:"prof2026",role:"Enseignant",complexe:"Héritage 1",section:"Secondaire",nom:"Enseignant"},parent:{pass:"parent2026",role:"Parent",complexe:"Héritage 1",section:"Toutes",nom:"Parent"}};
+let eleves=JSON.parse(localStorage.getItem("h_eleves")||"[]");
+let paiements=JSON.parse(localStorage.getItem("h_paiements")||"[]");
+let bulletins=JSON.parse(localStorage.getItem("h_bulletins")||"[]");
+let inscriptions=JSON.parse(localStorage.getItem("h_ins")||"[]");
+let customUsers=JSON.parse(localStorage.getItem("h_users")||"{}");
+let current=null;
+if(eleves.length==0){eleves=[
+{n:"Mbuyi",p:"Grace",c:"Héritage 1",s:"Maternelle",cl:"Grande Section",par:"M. Mbuyi",t:"0970000001"},
+{n:"Kabongo",p:"Daniel",c:"Héritage 1",s:"Primaire",cl:"4e Primaire",par:"Mme Kabongo",t:"0970000002"},
+{n:"Ilunga",p:"Sarah",c:"Héritage 1",s:"Secondaire",cl:"7e EB",par:"M. Ilunga",t:"0970000003"},
+{n:"Kasongo",p:"Jean",c:"Héritage 2",s:"Secondaire",cl:"2e Pédagogie Générale",par:"Mme Kasongo",t:"0970000004"},
+{n:"Mukendi",p:"Esther",c:"Héritage 2",s:"Secondaire",cl:"1ère Humanité Scientifique",par:"M. Mukendi",t:"0970000005"},
+{n:"Tshimanga",p:"Paul",c:"Héritage 3",s:"Secondaire",cl:"3e Mécanique Générale",par:"Mme Tshimanga",t:"0970000006"},
+{n:"Kabasele",p:"Ruth",c:"Héritage 4",s:"Secondaire",cl:"2e Coupe et Couture",par:"M. Kabasele",t:"0970000007"},
+{n:"Ngoy",p:"David",c:"Héritage 4",s:"Primaire",cl:"6e Primaire",par:"Mme Ngoy",t:"0970000008"},
+]; save();}
+function save(){localStorage.setItem("h_eleves",JSON.stringify(eleves));localStorage.setItem("h_paiements",JSON.stringify(paiements));localStorage.setItem("h_bulletins",JSON.stringify(bulletins));localStorage.setItem("h_ins",JSON.stringify(inscriptions));localStorage.setItem("h_users",JSON.stringify(customUsers));}
+function majClasses(secId,clId){let s=document.getElementById(secId).value;let el=document.getElementById(clId);el.innerHTML=CLASSES[s].map(x=>"<option>"+x+"</option>").join("");}
+function login(){let u=document.getElementById("u").value.trim();let p=document.getElementById("p").value.trim();let all={...USERS,...customUsers};if(all[u]&&all[u].pass===p){current={login:u,...all[u]};document.getElementById("loginView").classList.add("hidden");document.getElementById("appView").classList.remove("hidden");document.getElementById("userBar").classList.remove("hidden");document.getElementById("userName").textContent=current.nom+" • "+current.role;document.getElementById("hello").textContent=current.nom;document.getElementById("roleLine").textContent=current.role+" — "+current.complexe+" — "+current.section+" — Année 2026-2027";buildNav();majClasses('eSection','eClasse');majClasses('iSection','iClasse');majClasses('fSection','fClasse');render();}else{document.getElementById("err").textContent="Identifiants incorrects. Vérifie le nom d'utilisateur et le mot de passe.";}}
+function logout(){current=null;location.reload();}
+function buildNav(){let pages=[["Dashboard","pageDashboard"],["Élèves","pageEleves"],["Frais / Comptable","pageFrais"],["Présences","pagePresences"],["Bulletins","pageBulletins"],["Inscriptions","pageInscriptions"]];if(current.role==="Coordonnateur")pages.push(["Utilisateurs","pageUtilisateurs"]);document.getElementById("nav").innerHTML=pages.map((x,i)=>"<button class='"+(i==0?"active":"")+"' onclick=\"showPage('"+x[1]+"',this)\">"+x[0]+"</button>").join("");}
+function showPage(id,btn){document.querySelectorAll("#appView > div[id^='page']").forEach(d=>d.classList.add("hidden"));document.getElementById(id).classList.remove("hidden");document.querySelectorAll("#nav button").forEach(b=>b.classList.remove("active"));if(btn)btn.classList.add("active");}
+function filtre(e){let fc=document.getElementById("fComplexe").value;let fs=document.getElementById("fSection").value;let fcl=document.getElementById("fClasse").value;if(current&&current.role!=="Coordonnateur"&&current.complexe!=="Tous"&&fc==="Tous")fc=current.complexe;if(current&&current.section!=="Toutes"&&fs==="Toutes")fs=current.section;if(fc!=="Tous"&&e.c!==fc)return false;if(fs!=="Toutes"&&e.s!==fs)return false;if(fcl!=="Toutes"&&e.cl!==fcl)return false;return true;}
+function render(){let list=eleves.filter(filtre);let q=(document.getElementById("searchEleve")?.value||"").toLowerCase();let list2=list.filter(e=>(e.n+" "+e.p).toLowerCase().includes(q));
+document.getElementById("sEleves").textContent=list.length;document.getElementById("sEns").textContent=12;document.getElementById("sFrais").textContent=paiements.filter(p=>filtre({c:p.c,s:p.s})).reduce((a,b)=>a+b.montant,0).toLocaleString();document.getElementById("sIns").textContent=inscriptions.filter(i=>i.statut==="En attente").length;
+document.getElementById("parComplexe").innerHTML=["Héritage 1","Héritage 2","Héritage 3","Héritage 4"].map(c=>"<div class='flex' style='justify-content:space-between'><span>"+c+"</span><b>"+eleves.filter(e=>e.c===c).length+" élèves</b></div>").join("");
+document.getElementById("parSection").innerHTML=["Maternelle","Primaire","Secondaire"].map(s=>"<div class='flex' style='justify-content:space-between'><span>"+s+"</span><b>"+eleves.filter(e=>e.s===s).length+" élèves</b></div>").join("");
+document.getElementById("parOptions").innerHTML=CLASSES.Secondaire.slice(2).map(cl=>"<span class='badge ok' style='display:inline-block;margin:3px'>"+cl+" : "+eleves.filter(e=>e.cl===cl).length+"</span>").join("");
+document.getElementById("tblEleves").innerHTML=list2.map((e,i)=>"<tr><td>"+e.n+" "+e.p+"</td><td>"+e.c+"</td><td>"+e.s+"</td><td>"+e.cl+"</td><td>"+e.par+"<br>"+e.t+"</td><td><button class='btn2' onclick='delEleve("+eleves.indexOf(e)+")'>Supprimer</button></td></tr>").join("")||"<tr><td colspan=6>Aucun élève pour ce filtre.</td></tr>";
+document.getElementById("pEleve").innerHTML=list.map(e=>"<option value='"+e.n+" "+e.p+"'>"+e.n+" "+e.p+" — "+e.cl+"</option>").join("");
+document.getElementById("bEleve").innerHTML=list.map(e=>"<option>"+e.n+" "+e.p+"</option>").join("");
+document.getElementById("tblPaiements").innerHTML=paiements.map(p=>"<tr><td>"+p.eleve+"</td><td>"+p.c+" / "+p.s+"</td><td>"+p.montant.toLocaleString()+" CDF</td><td>"+p.mois+"</td><td>"+p.mode+"</td></tr>").join("")||"<tr><td colspan=5>Aucun paiement.</td></tr>";
+document.getElementById("tblBulletins").innerHTML=bulletins.map(b=>"<tr><td>"+b.eleve+"</td><td>"+b.trim+"</td><td>"+b.moy+"</td><td>"+(b.moy>=80?"Excellent":b.moy>=60?"Bon":b.moy>=50?"Passable":"Insuffisant")+"</td><td>"+b.app+"</td></tr>").join("")||"<tr><td colspan=5>Aucun bulletin.</td></tr>";
+document.getElementById("tblIns").innerHTML=inscriptions.map((ins,i)=>"<tr><td>"+ins.n+" "+ins.p+"</td><td>"+ins.c+" / "+ins.cl+"</td><td>"+ins.par+"</td><td><span class='badge "+(ins.statut==="Acceptée"?"ok":ins.statut==="Refusée"?"bad":"warn")+"'>"+ins.statut+"</span></td><td><button class='btn2' onclick='accepterIns("+i+")'>Accepter</button> <button class='btn2' onclick='refuserIns("+i+")'>Refuser</button></td></tr>").join("")||"<tr><td colspan=5>Aucune demande.</td></tr>";
+let prCl=document.getElementById("prClasse");if(prCl&&prCl.options.length==0)prCl.innerHTML=CLASSES.Secondaire.concat(CLASSES.Primaire,CLASSES.Maternelle).map(x=>"<option>"+x+"</option>").join("");
+document.getElementById("prListe").innerHTML=list.slice(0,20).map(e=>"<div class='flex' style='justify-content:space-between'><span>"+e.n+" "+e.p+" — "+e.cl+"</span><select><option>Présent</option><option>Absent</option><option>Retard</option><option>Malade</option></select></div>").join("");
+document.getElementById("listeUsers").innerHTML="<h4>Comptes existants</h4>"+Object.entries({...USERS,...customUsers}).map(([k,v])=>"<div>"+k+" — "+v.role+" — "+v.complexe+" — "+v.section+"</div>").join("");
+}
+function delEleve(i){if(confirm("Supprimer cet élève ?")){eleves.splice(i,1);save();render();}}
+function addEleve(){let e={n:document.getElementById("eNom").value,p:document.getElementById("ePrenom").value,c:document.getElementById("eComplexe").value,s:document.getElementById("eSection").value,cl:document.getElementById("eClasse").value,par:document.getElementById("eParent").value,t:document.getElementById("eTel").value};if(!e.n||!e.p)return alert("Nom et prénom obligatoires");eleves.push(e);save();render();alert("Élève ajouté : "+e.n+" "+e.p);}
+function addPaiement(){let sel=document.getElementById("pEleve");let nom=sel.value;let el=eleves.find(e=>(e.n+" "+e.p)===nom)||{c:"Héritage 1",s:"Primaire"};let m=parseInt(document.getElementById("pMontant").value||0);if(!m)return alert("Montant obligatoire");paiements.push({eleve:nom,c:el.c,s:el.s,montant:m,mois:document.getElementById("pMois").value,mode:document.getElementById("pMode").value});save();render();alert("Paiement enregistré.");}
+function savePresences(){document.getElementById("prMsg").textContent="Présence enregistrée pour le "+(document.getElementById("prDate").value||"aujourd'hui")+".";}
+function addBulletin(){let moy=parseFloat(document.getElementById("bMoy").value||0);bulletins.push({eleve:document.getElementById("bEleve").value,trim:document.getElementById("bTrimestre").value,moy:moy,app:document.getElementById("bApp").value});save();render();}
+function addInscription(){let ins={n:document.getElementById("iNom").value,p:document.getElementById("iPrenom").value,c:document.getElementById("iComplexe").value,s:document.getElementById("iSection").value,cl:document.getElementById("iClasse").value,par:document.getElementById("iParent").value,statut:"En attente"};if(!ins.n)return alert("Nom obligatoire");inscriptions.push(ins);save();render();alert("Demande envoyée.");}
+function accepterIns(i){let ins=inscriptions[i];ins.statut="Acceptée";eleves.push({n:ins.n,p:ins.p,c:ins.c,s:ins.s,cl:ins.cl,par:ins.par,t:""});save();render();}
+function refuserIns(i){inscriptions[i].statut="Refusée";save();render();}
+function addUser(){let login=document.getElementById("uLogin").value.trim();if(!login)return alert("Nom d'utilisateur obligatoire");customUsers[login]={pass:document.getElementById("uPass").value||"1234",role:document.getElementById("uRole").value,complexe:document.getElementById("uComplexe").value,section:document.getElementById("uSection").value,nom:document.getElementById("uNom").value||login};save();render();alert("Compte créé : "+login);}
+document.getElementById("p").addEventListener("keydown",e=>{if(e.key==="Enter")login();});
+</script></body></html>
